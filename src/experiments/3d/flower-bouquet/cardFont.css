@@ -1,0 +1,6 @@
+@font-face {
+  font-family: 'Cormorant';
+  src: url('./fonts/cormorant-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+}

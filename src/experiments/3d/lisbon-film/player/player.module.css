@@ -1,0 +1,310 @@
+.player {
+  --title-face: 'Hoefler Text', 'Iowan Old Style', 'Sitka Banner', 'Palatino Linotype', Constantia, 'Noto Serif', serif;
+  --picture-width: min(100cqw, 200cqh);
+  --under-picture: calc(50cqh - var(--picture-width) / 4);
+  --controls-height: 72px;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container: film-player / size;
+  background: #000;
+  color: #fff;
+  color-scheme: dark;
+  outline: none;
+}
+
+.player[data-resting='true'] {
+  cursor: none;
+}
+
+.player:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.picture,
+.cards {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: var(--picture-width);
+  aspect-ratio: 2;
+  container-type: size;
+  overflow: hidden;
+}
+
+.picture {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cards {
+  pointer-events: none;
+}
+
+.controls {
+  position: absolute;
+  left: calc(50cqw - var(--picture-width) / 2);
+  bottom: max(0px, var(--under-picture) - var(--controls-height));
+  display: grid;
+  grid-template: 'play clock scrub tools' var(--controls-height) / auto auto 1fr auto;
+  align-items: center;
+  column-gap: 14px;
+  width: var(--picture-width);
+  padding-inline: 18px;
+  isolation: isolate;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 350ms ease;
+}
+
+.controls::before {
+  content: '';
+  position: absolute;
+  inset: -56px 0 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.55) 45%, transparent);
+  pointer-events: none;
+}
+
+.controls[data-shown='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.controls button,
+.notice button,
+.wayBack {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 20px;
+  color: rgb(255 255 255 / 0.88);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.controls button:hover,
+.notice button:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 0.14);
+}
+
+.controls button:disabled {
+  color: rgb(255 255 255 / 0.5);
+  background: none;
+  cursor: default;
+}
+
+.controls button:focus-visible,
+.notice button:focus-visible,
+.wayBack:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+
+.controls .playButton {
+  grid-area: play;
+  font-size: 23px;
+}
+
+.playButton svg {
+  fill: currentColor;
+}
+
+.clock {
+  grid-area: clock;
+  display: flex;
+  gap: 0.75em;
+  font: 500 14px/1 system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  color: #fff;
+}
+
+.elapsed {
+  min-width: 4ch;
+}
+
+.total {
+  color: rgb(255 255 255 / 0.68);
+}
+
+.scrubBar {
+  grid-area: scrub;
+  height: 44px;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.slider {
+  --played: 0;
+  --thumb: 16px;
+  --edge: calc(var(--thumb) / 2 + var(--played) * (100% - var(--thumb)));
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(to right, #fff8ec var(--edge), rgb(255 255 255 / 0.34) var(--edge)) center / 100% 4px no-repeat;
+  outline: none;
+  pointer-events: none;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 16px;
+  background: none;
+}
+
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff8ec;
+}
+
+.slider::-moz-range-track {
+  height: 16px;
+  background: none;
+}
+
+.slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff8ec;
+}
+
+.slider:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 3px #000,
+    0 0 0 5px #fff;
+}
+
+.slider:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 3px #000,
+    0 0 0 5px #fff;
+}
+
+.tools {
+  grid-area: tools;
+  display: flex;
+  gap: 4px;
+}
+
+.wayBack {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: none;
+  background: rgb(0 0 0 / 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 350ms ease;
+}
+
+.wayBack[data-shown='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.noticePlace {
+  position: absolute;
+  --highest: 12px;
+  top: var(--highest);
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  min-height: calc(var(--under-picture) - var(--highest) - 12px);
+  pointer-events: none;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 620px;
+  padding: 6px 6px 6px 18px;
+  border-radius: 12px;
+  background: rgb(28 24 22 / 0.94);
+  color: #fff;
+  font: 400 15px/1.4 system-ui, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: 0;
+  text-wrap: pretty;
+  pointer-events: auto;
+  animation: notice-arrives 350ms ease;
+}
+
+.notice button {
+  flex: none;
+}
+
+@keyframes notice-arrives {
+  from {
+    opacity: 0;
+  }
+}
+
+@container film-player (max-width: 600px) {
+  .controls {
+    --controls-height: 100px;
+    bottom: max(0px, var(--under-picture) - 100px);
+    grid-template:
+      'scrub scrub scrub' 48px
+      'play clock tools' 52px / auto 1fr auto;
+    padding-inline: 12px;
+    column-gap: 8px;
+  }
+
+  .scrubBar {
+    margin-inline: 6px;
+  }
+
+  .noticePlace {
+    --highest: 64px;
+  }
+}
+
+@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
+  .player[data-ready='true'] {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    width: auto;
+    height: auto;
+  }
+
+  .wayBack {
+    display: grid;
+  }
+
+  .player:fullscreen .wayBack {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controls,
+  .wayBack {
+    transition-duration: 1ms;
+  }
+
+  .notice {
+    animation: none;
+  }
+}

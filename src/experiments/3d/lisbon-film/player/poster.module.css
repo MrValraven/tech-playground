@@ -1,0 +1,242 @@
+.poster {
+  --unit: calc(var(--picture-width) / 100);
+  --ink: #2b141c;
+  --paper: #fff4e6;
+  --glow: rgb(255 226 205 / 0.7);
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  color: var(--ink);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 600ms ease,
+    color 700ms ease,
+    visibility 600ms;
+}
+
+.poster[data-shown='true'] {
+  opacity: 1;
+  visibility: visible;
+}
+
+.curtain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #000;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+.poster[data-opening='true'] {
+  --ink: #fff4e6;
+  --paper: #1d1210;
+  --glow: transparent;
+}
+
+.poster[data-opening='true'] .curtain {
+  opacity: 1;
+}
+
+.words {
+  position: absolute;
+  left: calc(50cqw - var(--picture-width) / 2 + 75.1 * var(--unit));
+  top: calc(var(--under-picture) + 7.5 * var(--unit));
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--title-face);
+  font-size: calc(6 * var(--unit));
+  font-weight: 400;
+  font-style: normal;
+  line-height: 0.93;
+  letter-spacing: -0.014em;
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  font-synthesis: none;
+  white-space: nowrap;
+  color: inherit;
+  text-box: trim-both cap alphabetic;
+}
+
+.title span {
+  display: block;
+}
+
+.details {
+  margin-top: calc(1.6 * var(--unit));
+  font-family: var(--title-face);
+  font-size: max(12.5px, 1.55 * var(--unit));
+  line-height: 1.3;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-shadow:
+    0 0 0.5em var(--glow),
+    0 0 1em var(--glow);
+  transition: opacity 350ms ease;
+}
+
+.length {
+  display: block;
+}
+
+.motionNote {
+  display: none;
+}
+
+.poster[data-opening='true'] .details {
+  opacity: 0;
+}
+
+.preparing {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  margin: 0;
+  font-family: var(--title-face);
+  font-size: max(12.5px, 1.55 * var(--unit));
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 350ms ease;
+}
+
+.poster[data-preparing='true'] .preparing {
+  opacity: 1;
+  transition-delay: 500ms;
+}
+
+.detailsPlace {
+  position: relative;
+}
+
+.playButton {
+  display: grid;
+  place-items: center;
+  width: max(56px, 7.4 * var(--unit));
+  aspect-ratio: 1;
+  margin-top: calc(1.5 * var(--unit));
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: max(24px, 3.1 * var(--unit));
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 700ms ease,
+    color 700ms ease,
+    opacity 400ms ease,
+    box-shadow 200ms ease;
+}
+
+.playButton:hover {
+  box-shadow: 0 0 0 calc(0.5 * var(--unit)) color-mix(in srgb, var(--ink) 26%, transparent);
+}
+
+.playButton:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px var(--paper);
+}
+
+.playButton svg {
+  fill: currentColor;
+  translate: 8% 0;
+}
+
+.poster[data-opening='true'] .playButton {
+  cursor: progress;
+}
+
+.poster[data-preparing='true'] .playButton {
+  animation: preparing 1.6s ease-in-out 700ms infinite alternate;
+}
+
+@keyframes preparing {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.4;
+  }
+}
+
+@container film-player (max-aspect-ratio: 4 / 5) {
+  .poster {
+    --ink: #fff4e6;
+    --paper: #1d1210;
+    --glow: transparent;
+  }
+
+  .words {
+    left: 0;
+    right: 0;
+    top: calc(100cqh - var(--under-picture));
+    align-items: center;
+    padding-top: min(9cqw, 3.8cqh);
+  }
+
+  .title {
+    font-size: min(14.2cqw, 9.4cqh);
+    line-height: 1;
+    word-spacing: -0.05em;
+  }
+
+  .title span,
+  .length {
+    display: inline;
+  }
+
+  .detailsPlace {
+    text-align: center;
+  }
+
+  .details {
+    margin-top: min(4.4cqw, 2.4cqh);
+    font-size: clamp(14px, 3.9cqw, 24px);
+  }
+
+  .preparing {
+    right: 0;
+    bottom: auto;
+    top: min(4.4cqw, 2.4cqh);
+    font-size: clamp(14px, 3.9cqw, 24px);
+  }
+
+  .playButton {
+    width: clamp(60px, 8.4cqh, 88px);
+    margin-top: min(6cqw, 2.6cqh);
+    font-size: clamp(25px, 3.5cqh, 36px);
+  }
+}
+
+@container film-player (min-aspect-ratio: 4 / 5) {
+  @media (prefers-reduced-motion: reduce) {
+    .playButton {
+      width: max(48px, 6.4 * var(--unit));
+      font-size: max(20px, 2.7 * var(--unit));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motionNote {
+    display: block;
+  }
+
+  .poster[data-preparing='true'] .playButton {
+    animation: none;
+    opacity: 0.6;
+  }
+}
